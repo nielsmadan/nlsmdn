@@ -30,7 +30,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.5",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.1.0",
+    "@vercel/speed-insights": "^2.1.1",
     "astro": "^7.4.13",
     "dayjs": "^1.11.23",
     "diff": "^9",
@@ -46,14 +46,14 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@biomejs/biome": "^2.6.8",
+    "@biomejs/biome": "^2.6.9",
     "@emnapi/runtime": "^1.11.3",
     "@pagefind/default-ui": "^1.6.0",
     "@shikijs/transformers": "^4.6.0",
     "@tailwindcss/typography": "^0.5.20",
     "@types/bun": "1.4.5",
     "@types/lodash.kebabcase": "^4.1.9",
-    "lefthook": "^2.2.2",
+    "lefthook": "^2.2.4",
     "pagefind": "^1.6.0",
     "typescript": "^6.0.3"
   }
