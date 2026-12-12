@@ -4,6 +4,18 @@
   "devCommand": "bun run dev",
   "installCommand": "bun install",
   "framework": "astro",
+  "redirects": [
+    {
+      "source": "/research",
+      "destination": "/radar/",
+      "permanent": true
+    },
+    {
+      "source": "/research/:path*",
+      "destination": "/radar/:path*",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -23,7 +35,7 @@
       ]
     },
     {
-      "source": "/((?!research/confirm(?:/|$)).*)",
+      "source": "/((?!radar/confirm(?:/|$)).*)",
       "headers": [
         {
           "key": "Referrer-Policy",
@@ -32,7 +44,7 @@
       ]
     },
     {
-      "source": "/research/confirm(/?)",
+      "source": "/radar/confirm(/?)",
       "headers": [
         {
           "key": "Referrer-Policy",

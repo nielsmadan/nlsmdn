@@ -1,0 +1,81 @@
+---
+import RadarChanges from "@/layouts/RadarChanges.astro";
+import RadarVersionChanges from "@/components/RadarVersionChanges.astro";
+import type { RadarMeta } from "@/types/radar";
+import { changesPath, formatRadarDate } from "@/utils/radar/articles";
+import { getArticle, getRadarArticles } from "@/utils/radarCollections";
+
+type Props = {
+  meta: RadarMeta;
+};
+
+export async function getStaticPaths() {
+  const metas = await getRadarArticles();
+  return metas.map((meta) => ({ params: { slug: meta.slug }, props: { meta } }));
+}
+
+const article = await getArticle(Astro.props.meta.slug);
+if (!article) throw new Error(`Radar ${Astro.props.meta.slug} not found`);
+const { meta, versions, current } = article;
+const latest = meta.versions.at(-1);
+if (!latest) throw new Error(`Radar ${meta.slug} has no versions`);
+const n = latest.n;
+const minorDates = meta.minorEdits.map(formatRadarDate).join(", ");
+---
+
+<RadarChanges {meta} hasCurrent={current !== null} pageTitle="What changed">
+  {
+    n === 1 ? (
+      <RadarVersionChanges
+        heading="Version 1"
+        note={`First published ${formatRadarDate(latest.date)}.`}
+      />
+    ) : (
+      <RadarVersionChanges
+        heading={`Version ${n} · ${formatRadarDate(latest.date)}`}
+        summary={latest.summary}
+        diff={{
+          label: `Changes from version ${n - 1}`,
+          oldBody: versions[n - 2].body ?? "",
+          newBody: versions[n - 1].body ?? "",
+        }}
+      />
+    )
+  }
+
+  {
+    current && (
+      <RadarVersionChanges
+        heading={`Minor edits since version ${n}`}
+        note={minorDates ? `Small fixes made on ${minorDates}.` : undefined}
+      >
+        <p class="mt-2">
+          <a
+            href={changesPath(meta.slug, "current")}
+            class="underline decoration-dashed underline-offset-4 hover:text-accent"
+            >See the minor edits</a
+          >
+        </p>
+      </RadarVersionChanges>
+    )
+  }
+
+  <section class="mt-8">
+    <h2 class="font-heading text-lg font-bold sm:text-xl">All versions</h2>
+    <ul class="mt-2 list-disc ps-5">
+      {
+        [...meta.versions].reverse().map((version) => (
+          <li class="my-1">
+            <a
+              href={changesPath(meta.slug, version.n)}
+              class="underline decoration-dashed underline-offset-4 hover:text-accent"
+            >
+              Version {version.n}
+            </a>
+            <span class="opacity-80"> · {formatRadarDate(version.date)}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</RadarChanges>

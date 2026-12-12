@@ -32,7 +32,7 @@
       "src/**/*.js",
       "src/**/*.json",
       "scripts/**",
-      "!src/data/research"
+      "!src/data/radar"
     ]
   }
 }

@@ -1,7 +1,7 @@
 import type { CollectionEntry } from "astro:content";
 import { Resvg } from "@resvg/resvg-js";
 import { SITE } from "@/config";
-import type { ResearchMeta } from "@/types/research";
+import type { RadarMeta } from "@/types/radar";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 
@@ -16,7 +16,7 @@ export async function generateOgImageForPost(post: CollectionEntry<"blog">) {
   return svgBufferToPngBuffer(svg);
 }
 
-export async function generateOgImageForResearch(meta: ResearchMeta) {
+export async function generateOgImageForRadar(meta: RadarMeta) {
   const svg = await postOgImage({
     data: {
       title: meta.title,

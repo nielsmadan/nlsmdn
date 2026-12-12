@@ -18,7 +18,7 @@
     "format:check": "biome format src",
     "type-check": "astro check",
     "check-all": "bun run check && bun run type-check",
-    "research:notify": "bun scripts/research-notify/main.ts"
+    "radar:notify": "bun scripts/radar-notify/main.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

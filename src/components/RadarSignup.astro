@@ -1,0 +1,18 @@
+---
+import RadarSubscribeForm from "@/components/RadarSubscribeForm";
+import { RADAR } from "@/radar.config";
+
+type Props = {
+  scope: string;
+};
+
+const { scope } = Astro.props;
+---
+
+<div id="radar-signup" data-scope={scope} data-pagefind-ignore>
+  <RadarSubscribeForm
+    client:idle
+    scope={scope}
+    siteKey={RADAR.turnstileSiteKey}
+  />
+</div>

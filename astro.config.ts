@@ -27,7 +27,7 @@ export default defineConfig({
     sitemap({
       filter: page =>
         (SITE.showArchives || !page.endsWith("/archives")) &&
-        !/\/research\/(confirm|subscribed)\/?$/.test(page),
+        !/\/radar\/(confirm|subscribed)\/?$/.test(page),
     }),
   ],
   markdown: {
@@ -69,7 +69,7 @@ export default defineConfig({
         context: "server",
         optional: true,
       }),
-      RESEARCH_TOKEN_SECRET: envField.string({
+      RADAR_TOKEN_SECRET: envField.string({
         access: "secret",
         context: "server",
         optional: true,

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { handleNewsletterSubscribe, type NewsletterDeps } from "./newsletter";
-import { type ResendClient, ResendError } from "./research/resend";
+import { type ResendClient, ResendError } from "./radar/resend";
 
 const setup = (
   over: Partial<ResendClient> = {},

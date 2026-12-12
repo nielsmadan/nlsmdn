@@ -1,0 +1,62 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Main from "@/layouts/Main.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import RadarCard from "@/components/RadarCard.astro";
+import RadarSignup from "@/components/RadarSignup.astro";
+import { getArticle, getRadarArticles } from "@/utils/radarCollections";
+import { RADAR } from "@/radar.config";
+import { SITE } from "@/config";
+
+const metas = await getRadarArticles();
+const articles = await Promise.all(
+  metas.map(async (meta) => ({
+    meta,
+    hasCurrent: (await getArticle(meta.slug))?.current != null,
+  })),
+);
+
+const description = "Notes on fast-moving topics, kept current.";
+---
+
+<Layout
+  title={`${RADAR.title} | ${SITE.title}`}
+  {description}
+  extraFeeds={[{ title: `${RADAR.title} | ${SITE.title}`, href: "radar/rss.xml" }]}
+>
+  <Header />
+  <Main pageTitle={RADAR.title} pageDesc={description}>
+    <div class="space-y-3">
+      <p>
+        There are some topics where the state of the art changes frequently and
+        I would like to get an update every few months. I set an agent to
+        radar a base version, then have an AI assistant that kicks off every
+        one to three months, depending on topic, and looks up what's new. It
+        opens a PR with a summary of the changes, and I can check the diff.
+      </p>
+      <p>
+        I figured I might as well publish them. If you are interested in any of
+        these topics, you can look them up here. You can also subscribe, to
+        everything or to individual topics, and get an email when there is an
+        update. That way we don't all have to burn tokens to find out the same
+        things.
+      </p>
+      <p>
+        There is also an
+        <a
+          href={`${RADAR.path}/rss.xml`}
+          class="underline decoration-dashed underline-offset-4 hover:text-accent"
+          >RSS feed</a
+        > with every new version if that floats your boat.
+      </p>
+    </div>
+    <div class="mt-6">
+      <RadarSignup scope="all" />
+    </div>
+    <ul class="mt-6">
+      {articles.map(({ meta, hasCurrent }) => <RadarCard {meta} {hasCurrent} />)}
+    </ul>
+  </Main>
+  <Footer />
+</Layout>

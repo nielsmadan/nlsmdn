@@ -3,7 +3,7 @@ import {
   isContactConflict,
   type ResendClient,
   ResendError,
-} from "@/utils/research/resend";
+} from "@/utils/radar/resend";
 
 export interface NewsletterDeps {
   apiKey: string | undefined;

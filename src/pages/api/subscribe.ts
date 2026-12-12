@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
-import { RESEARCH } from "@/research.config";
+import { RADAR } from "@/radar.config";
 import { handleNewsletterSubscribe } from "@/utils/newsletter";
-import { signupConfig, signupResendClient } from "@/utils/researchSignup";
+import { signupConfig, signupResendClient } from "@/utils/radarSignup";
 
 export const prerender = false;
 
@@ -12,8 +12,8 @@ export const POST: APIRoute = async ({ request }) => {
     formData?.get("email"),
     {
       apiKey: resendApiKey,
-      segmentId: RESEARCH.segmentId,
-      blogTopicId: RESEARCH.blogTopicId,
+      segmentId: RADAR.segmentId,
+      blogTopicId: RADAR.blogTopicId,
       resend: signupResendClient(),
     },
   );

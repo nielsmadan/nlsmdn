@@ -1,0 +1,25 @@
+---
+import { render } from "astro:content";
+import RadarArticle from "@/layouts/RadarArticle.astro";
+import type { RadarMeta } from "@/types/radar";
+import { getPublicText } from "@/utils/radar/articles";
+import { getArticle, getRadarArticles } from "@/utils/radarCollections";
+
+type Props = {
+  meta: RadarMeta;
+};
+
+export async function getStaticPaths() {
+  const metas = await getRadarArticles();
+  return metas.map((meta) => ({ params: { slug: meta.slug }, props: { meta } }));
+}
+
+const { meta } = Astro.props;
+const article = await getArticle(meta.slug);
+if (!article) throw new Error(`Radar ${meta.slug} not found`);
+const { Content } = await render(getPublicText(article));
+---
+
+<RadarArticle meta={article.meta} hasCurrent={article.current !== null}>
+  <Content />
+</RadarArticle>

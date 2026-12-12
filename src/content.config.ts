@@ -4,16 +4,16 @@ import { z } from "astro/zod";
 import { SITE } from "@/config";
 import { SERIES, SERIES_SLUGS } from "@/series";
 import {
-  includeResearchSamples,
-  researchGlob,
-  researchMetaId,
-  researchTextId,
-} from "@/utils/research/articles";
+  includeRadarSamples,
+  radarGlob,
+  radarMetaId,
+  radarTextId,
+} from "@/utils/radar/articles";
 
 export const BLOG_PATH = "src/data/blog";
-export const RESEARCH_PATH = "src/data/research";
+export const RADAR_PATH = "src/data/radar";
 
-const includeSamples = includeResearchSamples(process.env.RESEARCH_SAMPLES);
+const includeSamples = includeRadarSamples(process.env.RADAR_SAMPLES);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const blog = defineCollection({
@@ -57,11 +57,11 @@ const blog = defineCollection({
       }),
 });
 
-const researchMeta = defineCollection({
+const radarMeta = defineCollection({
   loader: glob({
-    pattern: researchGlob("*/meta.json", includeSamples),
-    base: `./${RESEARCH_PATH}`,
-    generateId: ({ entry }) => researchMetaId(entry),
+    pattern: radarGlob("*/meta.json", includeSamples),
+    base: `./${RADAR_PATH}`,
+    generateId: ({ entry }) => radarMetaId(entry),
   }),
   schema: z.object({
     slug: z.string(),
@@ -83,11 +83,11 @@ const researchMeta = defineCollection({
   }),
 });
 
-const researchTexts = defineCollection({
+const radarTexts = defineCollection({
   loader: glob({
-    pattern: researchGlob("*/{v*,current}.md", includeSamples),
-    base: `./${RESEARCH_PATH}`,
-    generateId: ({ entry }) => researchTextId(entry),
+    pattern: radarGlob("*/{v*,current}.md", includeSamples),
+    base: `./${RADAR_PATH}`,
+    generateId: ({ entry }) => radarTextId(entry),
   }),
   schema: z.object({
     title: z.string(),
@@ -95,4 +95,4 @@ const researchTexts = defineCollection({
   }),
 });
 
-export const collections = { blog, researchMeta, researchTexts };
+export const collections = { blog, radarMeta, radarTexts };

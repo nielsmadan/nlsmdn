@@ -1,0 +1,28 @@
+---
+import type { CollapsedBlocks, DiffBlock } from "@/utils/radar/diff";
+import RadarDiffBlock from "./RadarDiffBlock.astro";
+
+type Props = {
+  blocks: (DiffBlock | CollapsedBlocks)[];
+};
+
+const { blocks } = Astro.props;
+
+const sectionCount = (count: number) =>
+  `${count} unchanged ${count === 1 ? "section" : "sections"}`;
+---
+
+<div class="radar-diff">
+  {
+    blocks.map((block) =>
+      block.kind === "collapsed" ? (
+        <details class="radar-diff-collapsed">
+          <summary>{sectionCount(block.count)}</summary>
+          {block.blocks.map((inner) => <RadarDiffBlock block={inner} />)}
+        </details>
+      ) : (
+        <RadarDiffBlock {block} />
+      ),
+    )
+  }
+</div>
