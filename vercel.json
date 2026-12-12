@@ -6,14 +6,9 @@
   "framework": "astro",
   "redirects": [
     {
-      "source": "/research",
-      "destination": "/radar/",
-      "permanent": true
-    },
-    {
-      "source": "/research/:path*",
-      "destination": "/radar/:path*",
-      "permanent": true
+      "source": "/research:tail(/.*)?",
+      "destination": "/radar:tail?",
+      "statusCode": 301
     }
   ],
   "headers": [
