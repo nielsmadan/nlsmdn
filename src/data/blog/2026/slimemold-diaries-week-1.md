@@ -1,7 +1,7 @@
 ---
 title: "Building a Software Factory"
 pubDatetime: 2026-11-06T00:00:00+00:00
-description: "I bought a Mac Studio and I'm handing it over to a fleet of coding agents. First entry in a weekly diary of what they build and what breaks."
+description: "Where I bought a Mac Studio and I'm handing it over to a fleet of coding agents to populate and prosper"
 tags:
   - ai
   - slimemold

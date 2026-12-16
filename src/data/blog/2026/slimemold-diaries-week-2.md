@@ -1,7 +1,7 @@
 ---
 title: "Software Factory Must Haves & Git Shenanigans"
 pubDatetime: 2026-11-13T00:00:00+00:00
-description: "What OpenClaw and Gas City taught me about agent systems, the one job that keeps my own assistant alive, and how the factory agents will ask for tools and open PRs."
+description: "Where OpenClaw and Gas City taught me about agent systems, the one job that keeps my own assistant alive, and how the factory agents will ask for tools and open PRs."
 tags:
   - ai
   - slimemold
