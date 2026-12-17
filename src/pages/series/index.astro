@@ -24,15 +24,17 @@ const seriesList = SERIES_SLUGS.map(slug => ({
       {
         seriesList.map(({ slug, title, blurb, count }) => (
           <li class="my-6">
-            <a
-              href={`/series/${slug}/`}
-              class="inline-block font-heading text-lg font-medium text-accent decoration-dashed underline-offset-4 hover:underline sm:text-xl"
-            >
-              <h2>{title}</h2>
-            </a>
-            <p class="text-xs opacity-80">
-              {count} {count === 1 ? "post" : "posts"}
-            </p>
+            <div class="flex flex-wrap items-baseline gap-x-3">
+              <a
+                href={`/series/${slug}/`}
+                class="inline-block font-heading text-lg font-medium text-accent decoration-dashed underline-offset-4 hover:underline sm:text-xl"
+              >
+                <h2>{title}</h2>
+              </a>
+              <span class="font-heading text-xs text-foreground/60">
+                {count} {count === 1 ? "post" : "posts"}
+              </span>
+            </div>
             <p class="mt-1">{blurb}</p>
           </li>
         ))

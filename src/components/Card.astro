@@ -17,18 +17,24 @@ const seriesLabel = getSeriesLabel(data);
 const seriesTitle = data.series && SERIES[data.series].title;
 ---
 
-<li class="my-4">
-  {
-    seriesLabel && (
-      <a
-        href={`/series/${data.series}/`}
-        aria-label={`All posts in ${seriesTitle}`}
-        class="mb-0.5 block w-fit font-heading text-xs uppercase tracking-widest text-foreground/60 decoration-dashed underline-offset-4 hover:text-accent hover:underline"
-      >
-        {seriesLabel}
-      </a>
-    )
-  }
+<li class="my-6">
+  <div class="mb-1 flex flex-wrap items-center gap-x-2 font-heading text-xs text-foreground/60">
+    <Datetime {...props} showIcon={false} size="xs" />
+    {
+      seriesLabel && (
+        <>
+          <span aria-hidden="true">·</span>
+          <a
+            href={`/series/${data.series}/`}
+            aria-label={`All posts in ${seriesTitle}`}
+            class="decoration-dashed underline-offset-4 hover:text-accent hover:underline"
+          >
+            {seriesLabel}
+          </a>
+        </>
+      )
+    }
+  </div>
   <a
     href={getPath(id, filePath)}
     class:list={[
@@ -43,6 +49,5 @@ const seriesTitle = data.series && SERIES[data.series].title;
       {title}
     </Heading>
   </a>
-  <Datetime {...props} showIcon={false} size="xs" />
   <p class="mt-1">{description}</p>
 </li>
