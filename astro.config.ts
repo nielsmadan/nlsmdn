@@ -6,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
+import { remarkGlossary } from "./src/utils/remarkGlossary";
 import {
   transformerNotationDiff,
   transformerNotationHighlight,
@@ -32,7 +33,11 @@ export default defineConfig({
   ],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkToc, [remarkCollapse, { test: "Table of contents" }]],
+      remarkPlugins: [
+        remarkToc,
+        [remarkCollapse, { test: "Table of contents" }],
+        remarkGlossary,
+      ],
     }),
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes

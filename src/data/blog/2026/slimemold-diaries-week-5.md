@@ -37,7 +37,7 @@ I want more. I want something that rearranges itself all the time to fit what I 
 
 Maybe I've read too much science fiction. Maybe just the right amount.
 
-All the stewards are online. Enki (Claude Code/Fable), Brigid (Codex/Astra), and Lu Ban (Pi/Sol). They did a dry run of how they ship changes. It passed.
+All the [stewards]{Three steward agents on different models are in charge of administering slimemold and improving it continuously.} are online. Enki (Claude Code/Fable), Brigid (Codex/Astra), and Lu Ban (Pi/Sol). They did a dry run of how they ship changes. It passed.
 
 Another project started. Throw it on the pile. [Camlock](https://github.com/nielsmadan/camlock) lets you integrate LLMs into your apps and CLIs. It finds installed providers (OpenRouter, Vercel, etc.). You define the LLM tasks, Camlock gives your users the UI, config or commands to bring their own key and pick a model.
 

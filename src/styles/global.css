@@ -73,6 +73,48 @@ html[data-theme="dark"] {
 }
 
 @layer components {
+  .glossary-term {
+    @apply cursor-help rounded-xs underline decoration-dotted decoration-foreground/50 decoration-[1.5px] underline-offset-4 transition-colors hover:decoration-accent focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-dashed;
+  }
+
+  .glossary-term[data-open="true"] {
+    @apply bg-accent/10 decoration-accent;
+  }
+
+  .glossary-popover {
+    @apply fixed z-50 w-max max-w-[min(20rem,calc(100vw-24px))] rounded-md border border-border bg-background px-3 py-2 font-body text-sm leading-relaxed text-foreground shadow-md;
+    opacity: 0;
+    transition: opacity 120ms ease;
+
+    &[data-visible="true"] {
+      opacity: 1;
+    }
+
+    .glossary-popover-arrow {
+      @apply pointer-events-none absolute h-2.5 w-2.5 border-border bg-background;
+      left: var(--glossary-arrow-left, 50%);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    &[data-placement="top"] .glossary-popover-arrow {
+      bottom: -5px;
+      border-right-width: 1px;
+      border-bottom-width: 1px;
+    }
+
+    &[data-placement="bottom"] .glossary-popover-arrow {
+      top: -5px;
+      border-left-width: 1px;
+      border-top-width: 1px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glossary-popover {
+      transition: none;
+    }
+  }
+
   .radar-diff {
     @apply mt-3 wrap-break-word;
 
