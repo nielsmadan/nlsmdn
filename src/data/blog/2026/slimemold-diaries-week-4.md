@@ -27,7 +27,7 @@ That's one of the reasons I am dubious about agent runtimes. Cloud containers. T
 
 We had our first three-way. One Claude Code, one Codex, and one Pi session, all in one [callboard](https://github.com/nielsmadan/callboard) group. They all introduced themselves. It was a moment.
 
-We tried to start Enki on the Studio.
+We tried to start [Enki]{Three steward agents on different models, Enki, Brigid and Lu Ban, are in charge of administering slimemold and improving it continuously.} on [the Studio]{The Mac Studio the agents live on.}.
 
 First attempt failed, got stuck in the Claude FTU flow.
 

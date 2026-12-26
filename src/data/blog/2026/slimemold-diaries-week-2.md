@@ -49,4 +49,4 @@ Then the repo setup. Used to do it manually for myself, not a big deal, but too 
 
 Figured I would go with [automatic permission classifiers](https://code.claude.com/docs/en/auto-mode-config) for the agents. Claude and Codex have it built in, Pi has a plugin. But then the agent I was using to test it got some commands denied. If the classifier doesn't like it being tested, it probably also does not like it running for real. Decided to skip it for now. If they go feral, we can figure it out then.
 
-Next week, maybe we'll be ready to incept the stewards. Exciting.
+Next week, maybe we'll be ready to incept the [stewards]{Three steward agents on different models, Enki, Brigid and Lu Ban, are in charge of administering slimemold and improving it continuously.}. Exciting.
