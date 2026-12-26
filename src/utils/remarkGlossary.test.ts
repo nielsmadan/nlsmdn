@@ -29,6 +29,35 @@ describe("remarkGlossary", () => {
     expect(html).toContain('data-glossary="Task-scoped worker.">spore</span>');
   });
 
+  test("keeps links inside a note and resumes parsing after its closing brace", async () => {
+    const html = await render(
+      'A [term]{  See [this post ](/posts/one/)\n  or [ that one](#two "Two").} and [other]{Plain.}. [Next](/next/)',
+    );
+    const links = JSON.stringify([
+      { start: 4, end: 13, href: "/posts/one/" },
+      { start: 17, end: 25, href: "#two", title: "Two" },
+    ]).replaceAll('"', "&#x22;");
+    expect(html).toContain(
+      `data-glossary="See this post or that one." data-glossary-links="${links}">term</span> and `,
+    );
+    expect(html).toContain(
+      'data-glossary="Plain.">other</span>. <a href="/next/">Next</a>',
+    );
+  });
+
+  test("keeps the link label as text for unsafe destinations", async () => {
+    const html = await render(
+      "[term]{See [details](javascript:alert(1)) and [more](<\u0001javascript:example>).}",
+    );
+    expect(html).toContain('data-glossary="See details and more.">term</span>');
+  });
+
+  test("leaves links in an unclosed note in the paragraph", async () => {
+    const html = await render("[term]{See [details](/post/) and [next]{OK}.");
+    expect(html).toContain('[term]{See <a href="/post/">details</a> and ');
+    expect(html).toContain('data-glossary="OK">next</span>');
+  });
+
   test("normalizes line wraps inside definitions", async () => {
     const html = await render(
       "Meet the [steward]{A long-lived agent\n  that owns one project.}.",

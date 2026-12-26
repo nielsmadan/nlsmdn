@@ -1,9 +1,10 @@
 import { computePopoverPosition, type Rect } from "@/utils/glossaryPosition";
+import type { GlossaryLink } from "@/utils/remarkGlossary";
 
 const POPOVER_ID = "glossary-popover";
 const CLOSE_DELAY_MS = 120;
 
-let popoverEl: HTMLDivElement | null = null;
+let popoverEl: HTMLSpanElement | null = null;
 let textEl: HTMLSpanElement | null = null;
 let activeTerm: HTMLElement | null = null;
 let pinned = false;
@@ -11,13 +12,12 @@ let closeTimer: number | null = null;
 let rafId: number | null = null;
 let activeRectIndex = 0;
 
-const ensurePopover = (): HTMLDivElement => {
-  if (popoverEl?.isConnected) return popoverEl;
+const ensurePopover = (): HTMLSpanElement => {
+  if (popoverEl) return popoverEl;
 
-  const el = document.createElement("div");
+  const el = document.createElement("span");
   el.id = POPOVER_ID;
   el.className = "glossary-popover";
-  el.setAttribute("role", "tooltip");
   el.hidden = true;
 
   const text = document.createElement("span");
@@ -28,11 +28,34 @@ const ensurePopover = (): HTMLDivElement => {
   arrow.setAttribute("aria-hidden", "true");
 
   el.append(text, arrow);
-  document.body.appendChild(el);
 
   popoverEl = el;
   textEl = text;
   return el;
+};
+
+const renderDefinition = (
+  text: HTMLSpanElement,
+  definition: string,
+  encodedLinks?: string,
+): void => {
+  if (!encodedLinks) {
+    text.textContent = definition;
+    return;
+  }
+
+  const links: GlossaryLink[] = JSON.parse(encodedLinks);
+  const content: (string | HTMLAnchorElement)[] = [];
+  let cursor = 0;
+  for (const { start, end, href, title } of links) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = definition.slice(start, end);
+    if (title) link.title = title;
+    content.push(definition.slice(cursor, start), link);
+    cursor = end;
+  }
+  text.replaceChildren(...content, definition.slice(cursor));
 };
 
 const clearCloseTimer = (): void => {
@@ -126,7 +149,7 @@ const openPopover = (
   shouldPin: boolean,
   point: { x: number; y: number } | null = null,
 ): void => {
-  const definition = term.dataset.glossary;
+  const { glossary: definition, glossaryLinks } = term.dataset;
   if (!definition) return;
 
   clearCloseTimer();
@@ -138,8 +161,11 @@ const openPopover = (
   }
 
   const popover = ensurePopover();
-  if (textEl) {
-    textEl.textContent = definition;
+  if (activeTerm !== term && textEl) {
+    renderDefinition(textEl, definition, glossaryLinks);
+    popover.setAttribute("role", glossaryLinks ? "group" : "tooltip");
+    if (glossaryLinks) term.after(popover);
+    else document.body.appendChild(popover);
   }
 
   activeTerm = term;
@@ -199,6 +225,7 @@ document.addEventListener("pointerover", (event) => {
 
 document.addEventListener("pointerout", (event) => {
   if (event.pointerType !== "mouse" || !activeTerm || pinned) return;
+  if (isInsidePopover(document.activeElement)) return;
 
   const leavingActive =
     (event.target instanceof Node && activeTerm.contains(event.target)) ||
@@ -239,6 +266,10 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("focusin", (event) => {
+  if (isInsidePopover(event.target)) {
+    clearCloseTimer();
+    return;
+  }
   const term = findTerm(event.target);
   if (!term?.matches(":focus-visible")) return;
   if (pinned || activeTerm === term) return;
@@ -246,7 +277,7 @@ document.addEventListener("focusin", (event) => {
 });
 
 document.addEventListener("focusout", (event) => {
-  if (!activeTerm || pinned) return;
+  if (!activeTerm || (pinned && !isInsidePopover(event.target))) return;
   const next = event.relatedTarget;
   if (
     (next instanceof Node && activeTerm.contains(next)) ||
@@ -259,6 +290,7 @@ document.addEventListener("focusout", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && activeTerm) {
+    if (isInsidePopover(event.target)) activeTerm.focus();
     closePopover();
     return;
   }

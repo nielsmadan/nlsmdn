@@ -2,6 +2,7 @@ import {
   createMarkdownProcessor,
   type RehypePlugin,
 } from "@astrojs/markdown-remark";
+import { isSafeUrl } from "../isSafeUrl";
 
 type HastNode = {
   type: string;
@@ -10,16 +11,7 @@ type HastNode = {
   children?: HastNode[];
 };
 
-const SAFE_SCHEMES = new Set(["http", "https", "mailto"]);
 const URL_PROPERTIES = new Set(["href", "src"]);
-
-const isSafeUrl = (url: string) => {
-  const scheme = url
-    .replace(/[\t\n\r]/g, "")
-    .trimStart()
-    .match(/^([a-z][a-z0-9+.-]*):/i)?.[1];
-  return !scheme || SAFE_SCHEMES.has(scheme.toLowerCase());
-};
 
 const safeProperties = (properties: Record<string, unknown>) =>
   Object.fromEntries(

@@ -1,10 +1,20 @@
 import type { RemarkPlugin } from "@astrojs/markdown-remark";
+import { isSafeUrl } from "./isSafeUrl";
 
 type MdastNode = {
   type: string;
   value?: string;
+  url?: string;
+  title?: string | null;
   children?: MdastNode[];
   data?: Record<string, unknown>;
+};
+
+export type GlossaryLink = {
+  start: number;
+  end: number;
+  href: string;
+  title?: string;
 };
 
 const SKIP_PARENTS = new Set([
@@ -17,26 +27,74 @@ const SKIP_PARENTS = new Set([
   "image",
 ]);
 
-const GLOSSARY_PATTERN = /\[([^[\]\n]+)\]\{([^{}]+)\}/g;
+const GLOSSARY_START = /\[([^[\]\n]+)\]\{/g;
 
-const splitTextNode = (value: string): MdastNode[] | null => {
-  GLOSSARY_PATTERN.lastIndex = 0;
-  let match = GLOSSARY_PATTERN.exec(value);
-  if (!match) return null;
+const normalizePart = (before: string, value: string) => {
+  const part = value.replace(/\s+/g, " ");
+  return !before || before.endsWith(" ") ? part.trimStart() : part;
+};
 
-  const nodes: MdastNode[] = [];
-  let cursor = 0;
+const readDefinition = (
+  children: MdastNode[],
+  index: number,
+  offset: number,
+) => {
+  const links: GlossaryLink[] = [];
+  let text = "";
 
-  while (match) {
-    const [fullMatch, rawTerm, rawDefinition] = match;
-    const term = rawTerm.trim();
-    const definition = rawDefinition.replace(/\s+/g, " ").trim();
-
-    if (term && definition) {
-      if (match.index > cursor) {
-        nodes.push({ type: "text", value: value.slice(cursor, match.index) });
+  for (let i = index; i < children.length; i++) {
+    const child = children[i];
+    if (child.type === "link" && child.children) {
+      if (child.children.some((part) => part.type !== "text")) return null;
+      const part = normalizePart(
+        text,
+        child.children.map((node) => node.value).join(""),
+      );
+      text += part;
+      const label = part.trim();
+      if (label && child.url && isSafeUrl(child.url)) {
+        const end = text.trimEnd().length;
+        links.push({
+          start: end - label.length,
+          end,
+          href: child.url,
+          ...(child.title && { title: child.title }),
+        });
       }
-      nodes.push({
+      continue;
+    }
+
+    if (child.type !== "text" || child.value === undefined) return null;
+    const start = i === index ? offset : 0;
+    const match = /^([^{}]*)(\}|$)/.exec(child.value.slice(start));
+    if (!match) return null;
+    text += normalizePart(text, match[1]);
+    if (match[2]) {
+      return {
+        text: text.trimEnd(),
+        links,
+        endIndex: i,
+        endOffset: start + match[0].length,
+      };
+    }
+  }
+  return null;
+};
+
+const readGlossary = (children: MdastNode[], index: number, offset: number) => {
+  const value = children[index].value?.slice(offset) ?? "";
+  for (const match of value.matchAll(GLOSSARY_START)) {
+    const [opening, term] = match;
+    if (!term.trim()) continue;
+    const start = offset + match.index;
+    const definition = readDefinition(children, index, start + opening.length);
+    if (!definition?.text) continue;
+
+    return {
+      start,
+      endIndex: definition.endIndex,
+      endOffset: definition.endOffset,
+      node: {
         type: "glossaryTerm",
         data: {
           hName: "span",
@@ -45,47 +103,58 @@ const splitTextNode = (value: string): MdastNode[] | null => {
             tabIndex: 0,
             role: "button",
             "aria-expanded": "false",
-            "data-glossary": definition,
+            "data-glossary": definition.text,
+            ...(definition.links.length && {
+              "data-glossary-links": JSON.stringify(definition.links),
+            }),
           },
         },
-        children: [{ type: "text", value: rawTerm }],
-      });
-      cursor = match.index + fullMatch.length;
-    }
-
-    match = GLOSSARY_PATTERN.exec(value);
+        children: [{ type: "text", value: term }],
+      },
+    };
   }
-
-  if (nodes.length === 0) return null;
-  if (cursor < value.length) {
-    nodes.push({ type: "text", value: value.slice(cursor) });
-  }
-  return nodes;
+  return null;
 };
 
 const transformNode = (node: MdastNode): void => {
   if (!node.children || SKIP_PARENTS.has(node.type)) return;
 
   const nextChildren: MdastNode[] = [];
-  let changed = false;
+  let index = 0;
+  let offset = 0;
 
-  for (const child of node.children) {
-    if (child.type === "text" && typeof child.value === "string") {
-      const replacement = splitTextNode(child.value);
-      if (replacement) {
-        nextChildren.push(...replacement);
-        changed = true;
-        continue;
-      }
-    } else {
+  while (index < node.children.length) {
+    const child = node.children[index];
+    if (child.type !== "text" || child.value === undefined) {
       transformNode(child);
+      nextChildren.push(child);
+      index++;
+      continue;
     }
-    nextChildren.push(child);
+
+    const glossary = readGlossary(node.children, index, offset);
+    if (!glossary) {
+      if (offset === 0) nextChildren.push(child);
+      else if (offset < child.value.length) {
+        nextChildren.push({ type: "text", value: child.value.slice(offset) });
+      }
+      index++;
+      offset = 0;
+      continue;
+    }
+
+    if (glossary.start > offset) {
+      nextChildren.push({
+        type: "text",
+        value: child.value.slice(offset, glossary.start),
+      });
+    }
+    nextChildren.push(glossary.node);
+    index = glossary.endIndex;
+    offset = glossary.endOffset;
   }
 
-  if (changed) {
-    node.children = nextChildren;
-  }
+  node.children = nextChildren;
 };
 
 export const remarkGlossary: RemarkPlugin = () => (tree) => {
