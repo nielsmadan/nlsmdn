@@ -31,4 +31,6 @@ Also implemented federation in callboard, so now the agents on my MacBook can ta
 
 I miss some things about, you know, writing code and all that, but I don't miss having to fight through this kind of task.
 
+Actually, that's not true. I do miss the process. What I don't miss is how long it took, and how little you had to show for it at the end.
+
 At the end of the week, 31 PRs got merged by the slimemold.
