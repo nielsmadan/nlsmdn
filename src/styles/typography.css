@@ -42,6 +42,20 @@
     object-fit: cover;
     margin-block: 0;
   }
+
+  .app-prose .blog-media a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (min-width: 64rem) {
+    .app-prose .blog-media.wide {
+      width: min(75rem, 100vw - 4rem);
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @layer base {

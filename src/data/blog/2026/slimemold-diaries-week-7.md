@@ -21,7 +21,7 @@ Typing out implementers got tiresome after a while, so I tried to come up with a
 
 Behold the brave new world of the slimemold:
 
-<figure class="blog-media" style="aspect-ratio: 1920 / 1200;">
+<figure class="blog-media wide" style="aspect-ratio: 1920 / 1200;">
   <video src="https://media.nlsmdn.com/blog/slimemold-diaries-week-7-fleet.mp4" poster="https://media.nlsmdn.com/blog/slimemold-diaries-week-7-fleet.png" aria-label="Animated diagram of the slimemold fleet: me and Heimdall on the left, three stewards on the right, project leads with their spores below, Hestia as monitor, and one spore going through startup, joining callboard, receiving its brief, implementation, review and the lead's check." width="1920" height="1200" autoplay loop muted playsinline style="width: 100%; height: 100%; display: block; margin: 0;"></video>
 </figure>
 
